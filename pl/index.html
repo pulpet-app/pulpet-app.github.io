@@ -11,7 +11,11 @@
 <meta property="og:url" content="https://pulpet-app.github.io/pl/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://pulpet-app.github.io/">
-<script>location.replace('../?pl' + location.hash);</script>
+<script>
+  // ref: licznik ma widzieć Discorda czy Facebooka, a nie to przekierowanie.
+  const skad = document.referrer && new URL(document.referrer).host;
+  location.replace('../?pl' + location.search.replace('?', '&') + (skad ? '&ref=' + encodeURIComponent(skad) : '') + location.hash);
+</script>
 </head>
 <body><a href="../?pl">PulPet</a></body>
 </html>

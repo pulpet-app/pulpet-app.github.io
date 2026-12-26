@@ -350,6 +350,7 @@ if (/Windows/.test(navigator.userAgent)) {
   const ADRES = 'pulpet-app.github.io', opis = (o, p, e) => o.innerHTML = `<span lang="pl">${p}</span><span lang="en">${e}</span>`;
   POBIERZ.forEach(a => {
     opis(a, 'Wyślij na mój komputer', 'Send it to my laptop');
+    Object.assign(a.dataset, { goatcounterClick: 'wyslij-na-komputer', goatcounterTitle: 'Wyślij na mój komputer' }); // nic się tu nie pobiera, więc licznik też ma to wiedzieć
     const pod = document.createElement('p');
     pod.className = 'na-komputer';
     pod.setAttribute('role', 'status');
