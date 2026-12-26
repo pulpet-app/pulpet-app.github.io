@@ -223,7 +223,7 @@ $('#siad').onclick = () => {
   podpiszSiad();
   obrazki();
   // Po „Możesz iść!” film gra dalej tylko wtedy, gdy grał przed „Siad!”.
-  if (z.slucha) { kino.przedtem = kino.chce; kino.chce = false; } else kino.chce = kino.przedtem ?? kino.chce;
+  if (z.slucha) { kino.przedtem = kino.chce; kino.chce = false; gracja.pause(); } else kino.chce = kino.przedtem ?? kino.chce;
   film();
 };
 
@@ -296,11 +296,28 @@ function film() {
   $('#gra').textContent = kino.chce ? (pl() ? 'Zatrzymaj' : 'Pause') : (pl() ? 'Odtwórz' : 'Play');
   $('#gra').setAttribute('aria-label', $('#gra').textContent + (pl() ? ' film' : ' video'));
   $('#glos').textContent = kino.muted ? (pl() ? 'Włącz dźwięk' : 'Sound on') : (pl() ? 'Wycisz' : 'Mute');
+  filmLektora();
 }
 $('#gra').onclick = () => { kino.przedtem = kino.chce = !kino.chce; film(); };
 kino.onclick = $('#gra').onclick;
-$('#glos').onclick = () => { kino.muted = !kino.muted; if (!kino.muted) kino.przedtem = kino.chce = true; film(); };
+$('#glos').onclick = () => { kino.muted = !kino.muted; if (!kino.muted) { kino.przedtem = kino.chce = true; gracja.pause(); } film(); };
 new IntersectionObserver(([w]) => { kino.widac = w.isIntersecting; film(); }, { threshold: .35 }).observe(kino);
+
+// ---------- Film z lektorem: rusza dopiero po kliknięciu, od razu z dźwiękiem ----------
+const gracja = $('#lektor video');
+function filmLektora() {
+  const adres = `film/film2-${waski ? 'telefon' : 'komputer'}-${html.lang}`;
+  // Obrót telefonu w trakcie oglądania nie przerywa filmu; inny język zaczyna od początku, bo lektor mówi co innego.
+  if (gracja.src.endsWith(adres + '.mp4') || (gracja.currentTime || !gracja.paused) && gracja.src.endsWith(`-${html.lang}.mp4`)) return;
+  Object.assign(gracja, { width: waski ? 720 : 1920, height: waski ? 1280 : 1080, poster: adres + '.webp', src: adres + '.mp4', controls: false });
+  $('#obejrzyj').hidden = false;
+}
+$('#obejrzyj').onclick = () => { gracja.controls = true; $('#obejrzyj').hidden = true; gracja.play().catch(() => {}); gracja.focus(); };
+gracja.onclick = () => { if (!gracja.controls) $('#obejrzyj').onclick(); };
+// Podczas filmu zwierzak ze strony schodzi z ekranu, żeby nie stać na napisach i pasku odtwarzania.
+const seans = () => document.body.classList.toggle('seans', !gracja.paused);
+gracja.onpause = gracja.onemptied = seans;
+gracja.onplay = () => { seans(); kino.muted = true; film(); }; // dwa filmy nie grają naraz z dźwiękiem
 
 // ---------- Pobieranie: na Windowsie mówi, co dalej, a na telefonie wysyła link na komputer ----------
 const POBIERZ = document.querySelectorAll('.pobierz');
