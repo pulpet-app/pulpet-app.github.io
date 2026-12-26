@@ -274,8 +274,9 @@ new IntersectionObserver(([w], o) => {
 // ---------- Ruszające się obrazki: wczytują się dopiero blisko ekranu, a „Siad!” zatrzymuje także je ----------
 function obrazki() {
   document.querySelectorAll('.rusza').forEach(o => {
-    const [plik, w, h] = waski ? [o.dataset.plik + '-tel', 560, 602] : [o.dataset.plik, 1430, 384];
-    const adres = `obrazki/${plik}${z.slucha || !o.blisko ? '-stoi' : ''}.webp`;
+    const [plik, w, h] = waski ? [o.dataset.plik + '-tel', 1000, 1076] : [o.dataset.plik, 2144, 576];
+    const adres = `obrazki/${plik}${z.slucha || !o.blisko ? '-stoi.webp' : o.bezAvif ? '.webp' : '.avif'}`;
+    o.onerror = () => { if (!o.bezAvif) { o.bezAvif = true; obrazki(); } }; // starsza przeglądarka nie zna AVIF
     if (o.getAttribute('src') !== adres) Object.assign(o, { width: w, height: h, src: adres });
   });
 }
