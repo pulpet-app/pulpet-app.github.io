@@ -307,7 +307,7 @@ const POBIERZ = document.querySelectorAll('.pobierz');
 if (/Windows/.test(navigator.userAgent)) {
   POBIERZ.forEach(a => a.addEventListener('click', () => setTimeout(() => $('#po').showModal(), 400)));
 } else {
-  const ADRES = '2kpat.github.io', opis = (o, p, e) => o.innerHTML = `<span lang="pl">${p}</span><span lang="en">${e}</span>`;
+  const ADRES = 'pulpet-app.github.io', opis = (o, p, e) => o.innerHTML = `<span lang="pl">${p}</span><span lang="en">${e}</span>`;
   POBIERZ.forEach(a => {
     opis(a, 'Wyślij na mój komputer', 'Send it to my laptop');
     const pod = document.createElement('p');
