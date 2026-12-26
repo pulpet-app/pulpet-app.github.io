@@ -63,6 +63,7 @@ header button:hover { background: #fff8; }
 .kino button:focus-visible { outline-color: var(--zolty); }
 #lektor .kino { margin-top: 34px; background: var(--tusz); }
 #lektor video { max-height: 86svh; }
+#lektor .kino p { z-index: 6; top: 74%; right: 14px; bottom: auto; width: fit-content; margin: 0 auto; transform: translateY(-50%); } /* pod pyskiem pieska z okładki, nad zwierzakiem, który chodzi dołem */
 .seans #zwierzak { visibility: hidden; }
 #obejrzyj { min-height: 56px; padding: 0 24px; font-size: 19px; font-weight: 700; }
 
