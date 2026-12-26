@@ -223,7 +223,7 @@ $('#siad').onclick = () => {
   podpiszSiad();
   obrazki();
   // Po „Możesz iść!” film gra dalej tylko wtedy, gdy grał przed „Siad!”.
-  if (z.slucha) { kino.przedtem = kino.chce; kino.chce = false; gracja.pause(); } else kino.chce = kino.przedtem ?? kino.chce;
+  if (z.slucha) { kino.przedtem = kino.chce; kino.chce = false; gracja.pause(); zamknijYT(); } else kino.chce = kino.przedtem ?? kino.chce;
   film();
 };
 
@@ -285,22 +285,44 @@ document.querySelectorAll('.rusza').forEach(o => blisko.observe(o));
 // ---------- Film: bez dźwięku, gra tylko wtedy, gdy go widać ----------
 const kino = $('#pokaz video');
 kino.chce = !spokoj && !navigator.connection?.saveData;
-kino.volume = .6;
 function film() {
+  const r = $('#pokaz iframe');
+  if (r && r.lang !== html.lang) return zamknijYT(); // inny język to inny film na YouTube
   const adres = `film/film1-${waski ? 'telefon' : 'komputer'}-${html.lang}`;
   const t = kino.currentTime;
   if (!kino.src.endsWith(adres + '.mp4')) Object.assign(kino, { width: waski ? 864 : 1920, height: 1080, poster: adres + '.webp', src: adres + '.mp4', currentTime: t }); // inny język albo obrót telefonu: ta sama chwila filmu
   // Telefon oszczędzający baterię nie pozwala grać samemu: zostaje obrazek i przycisk.
-  if (kino.widac && kino.chce) kino.play().catch(b => { if (b.name === 'NotAllowedError') { kino.chce = false; film(); } });
+  if (kino.widac && kino.chce && !r) kino.play().catch(b => { if (b.name === 'NotAllowedError') { kino.chce = false; film(); } });
   else kino.pause();
   $('#gra').textContent = kino.chce ? (pl() ? 'Zatrzymaj' : 'Pause') : (pl() ? 'Odtwórz' : 'Play');
   $('#gra').setAttribute('aria-label', $('#gra').textContent + (pl() ? ' film' : ' video'));
-  $('#glos').textContent = kino.muted ? (pl() ? 'Włącz dźwięk' : 'Sound on') : (pl() ? 'Wycisz' : 'Mute');
+  $('#glos').textContent = pl() ? 'Włącz dźwięk' : 'Sound on';
   filmLektora();
 }
 $('#gra').onclick = () => { kino.przedtem = kino.chce = !kino.chce; film(); };
 kino.onclick = $('#gra').onclick;
-$('#glos').onclick = () => { kino.muted = !kino.muted; if (!kino.muted) { kino.przedtem = kino.chce = true; gracja.pause(); } film(); };
+// Z dźwiękiem gra ten sam film z YouTube, bo tylko tam może być z prawdziwą piosenką. Ładuje się dopiero po kliknięciu.
+const YT = { pl: 'Zh6XGXOrZ4s', en: 'dkuMLDWxOGw' };
+$('#glos').onclick = () => {
+  const id = YT[html.lang], r = document.createElement('iframe');
+  gracja.pause();
+  Object.assign(r, { lang: html.lang, title: pl() ? 'Film z piosenką na YouTube' : 'Video with the song on YouTube', allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', referrerPolicy: 'strict-origin-when-cross-origin',
+    src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&loop=1&playlist=${id}&enablejsapi=1&hl=${html.lang}` });
+  $('#pokaz .kino').append(r);
+  film();
+  r.focus();
+  // Poza ekranem milknie, tak jak film bez dźwięku.
+  r.oko = new IntersectionObserver(([w]) => { r.widac = w.isIntersecting; if (!r.widac) r.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*'); seans(); }, { threshold: .35 });
+  r.oko.observe(r);
+};
+function zamknijYT() {
+  const r = $('#pokaz iframe');
+  if (!r) return;
+  r.oko.disconnect();
+  r.remove();
+  seans();
+  film();
+}
 new IntersectionObserver(([w]) => { kino.widac = w.isIntersecting; film(); }, { threshold: .35 }).observe(kino);
 
 // ---------- Film z lektorem: rusza dopiero po kliknięciu, od razu z dźwiękiem ----------
@@ -315,9 +337,9 @@ function filmLektora() {
 $('#obejrzyj').onclick = () => { gracja.controls = true; $('#obejrzyj').hidden = true; gracja.play().catch(() => {}); gracja.focus(); };
 gracja.onclick = () => { if (!gracja.controls) $('#obejrzyj').onclick(); };
 // Podczas filmu zwierzak ze strony schodzi z ekranu, żeby nie stać na napisach i pasku odtwarzania.
-const seans = () => document.body.classList.toggle('seans', !gracja.paused);
+const seans = () => document.body.classList.toggle('seans', !gracja.paused || !!$('#pokaz iframe')?.widac);
 gracja.onpause = gracja.onemptied = seans;
-gracja.onplay = () => { seans(); kino.muted = true; film(); }; // dwa filmy nie grają naraz z dźwiękiem
+gracja.onplay = () => { seans(); zamknijYT(); }; // dwa filmy nie grają naraz z dźwiękiem
 
 // ---------- Pobieranie: na Windowsie mówi, co dalej, a na telefonie wysyła link na komputer ----------
 const POBIERZ = document.querySelectorAll('.pobierz');

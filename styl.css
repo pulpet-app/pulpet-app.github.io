@@ -57,13 +57,15 @@ header button:hover { background: #fff8; }
 .kino { position: relative; width: min(100%, 86svh * 16 / 9); margin-inline: auto; border-radius: 22px; overflow: hidden; box-shadow: 0 24px 60px -22px #1c2b4570; }
 .tylko-pc { text-align: center; margin-top: 34px; }
 .kino video { display: block; cursor: pointer; width: 100%; height: auto; }
-.kino p { position: absolute; left: 14px; bottom: 14px; display: flex; gap: 8px; }
+.kino iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--tusz); }
+.kino:has(iframe) > :not(iframe) { display: none; }
+.kino p { position: absolute; z-index: 6; left: 14px; bottom: 14px; display: flex; gap: 8px; }
 .kino button { background: #1c2b45e6; color: #fff; border: 0; border-radius: 12px; min-height: 44px; padding: 0 16px; font-size: 16px; cursor: pointer; }
 .kino button:hover { background: var(--tusz); }
 .kino button:focus-visible { outline-color: var(--zolty); }
 #lektor .kino { margin-top: 34px; background: var(--tusz); }
 #lektor video { max-height: 86svh; }
-#lektor .kino p { z-index: 6; top: 74%; right: 14px; bottom: auto; width: fit-content; margin: 0 auto; transform: translateY(-50%); } /* pod pyskiem pieska z okładki, nad zwierzakiem, który chodzi dołem */
+#lektor .kino p { top: 74%; right: 14px; bottom: auto; width: fit-content; margin: 0 auto; transform: translateY(-50%); } /* pod pyskiem pieska z okładki, nad zwierzakiem, który chodzi dołem */
 .seans #zwierzak { visibility: hidden; }
 #obejrzyj { min-height: 56px; padding: 0 24px; font-size: 19px; font-weight: 700; }
 
@@ -158,6 +160,7 @@ footer a { display: inline-block; padding: 10px 0; margin-right: 26px; font-size
   #stado:not(.wszystkie) button:nth-child(n+13) { display: none; }
   .rozmowa:nth-child(3) { display: none; }
   .kino { width: min(100%, 480px, 80svh * .8); border-radius: 18px; }
+  .kino:has(iframe) { width: min(100%, 86svh * 16 / 9); }
   #lektor .kino { width: min(100%, 400px, 84svh * 9 / 16); }
   .tylko-pc, #film > .rusza { display: none; } /* popcorn pokazał już film */
   .tylko-tel { display: block; margin-top: 26px; }
